@@ -99,6 +99,7 @@ class JavBusCrawler(Crawler):
         if not number:
             return None
 
+        title = title.removeprefix(number).strip()
         actors = extract_all_texts(html, '//div[@class="star-name"]/a/text()')
 
         cover = extract_text(html, '//a[@class="bigImage"]/@href')

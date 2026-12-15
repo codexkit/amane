@@ -94,6 +94,7 @@ class JavDBCrawler(Crawler):
             return None
 
         title = extract_text(html, 'string(//h2[@class="title is-4"]/strong[@class="current-title"])')
+        title = title.removeprefix('【FANZA限定】').strip()
 
         studio = extract_text(
             html,
