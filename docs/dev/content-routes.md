@@ -43,9 +43,9 @@
 
 **avbase.net** — 名单来自用户投稿而非官方; 受 Cloudflare managed challenge 保护, 指纹不过关即拦截. 不纳入默认表: 进入 `censored` 会让每次刮削多一次可能退化为浏览器 / solver 的请求.
 
-**airav.io** — 中文标题补强, 不是国产分区; 国产路由里置于 iqqtv 之后, fc2 路由里链尾 (官方电子市场下架的作品只剩这类索引站收录); FC2 番号站内恒写 `FC2-PPV-<id>`, 检索词用该写法; caribbeancom / 1pondo 等来源在番号前加来源名 (`caribbeancom_051318-665`), 比对与取值都先剥除.
+**airav.io** — 中文标题补强, 不是国产分区; 国产路由里置于 iqqtv 之后, fc2 路由里链尾 (官方电子市场下架的作品只剩这类索引站收录); FC2 番号站内恒写 `FC2-PPV-<id>`, 检索词用该写法; caribbeancom / 1pondo / 10musume / pacopacomama 会在番号前加来源名 (可带前导 `_`, 其后可接 `_` / `-` / 数字), 检索词先按原样、未命中再按剥除后的番号尝试, 比对与取值都按来源名 + 番号处理, 入参带来源名时要求同一来源名; 裸入参不限定来源名, 同号多厂牌按检索顺序取首个 (#556).
 
-**iqqtv** (`iqqbl.com`, 站方轮换域名) — 导航有國產区 (爱豆傳媒、杏吧傳媒等, 不是 MD 号为主), 国产路由第一源; 爬虫带 `/cn|/jp|/en` 语言前缀.
+**iqqtv** (`iqqbl.com`, 站方轮换域名) — 导航有國產区 (爱豆傳媒、杏吧傳媒等, 不是 MD 号为主), 国产路由第一源; 爬虫带 `/cn|/jp|/en` 语言前缀; 检索标题末段的番号也带来源名前缀, 按与 airav 相同的规则比对, 详情番号同样剥除.
 
 ## 类型专属 / 官方
 
@@ -67,7 +67,7 @@
 
 **kin8tengoku.com** — 单厂牌, 不纳入默认表. 番号 `KIN8-####` 的类型归欧美链 (第一源 theporndb, 按 4 位 `movie_id` 对齐其 `external_id`), `release` 恒为空; 番号须带 `kin8` / `kin8tengoku` 前缀, 数字段 1–9999 补零为 4 位拼详情页, 越界或无前缀不发 HTTP. 页是 Next.js 应用, 可解析的只剩 `og:` 元标签与 CSS-module 类名.
 
-**theporndb.net** — 欧美路由第一, 与演员爬虫共用 `site_config.api_token`, 无则两者直接 `None`. 影片走 REST (`api.theporndb.net`), 演员仍走 GraphQL; 该面是自研的 stash-box 兼容层, 可空标注与上游不一致, 请求按最严、应答按最宽松形态解析. 一条目只在一个池, 按 `content_type` 只发判定得了的那个端点; 只有 censored / uncensored 有样本. 欧美日期号同查 movie 与 scene 两池: 同厂同日两边各有一条, 只查一池会命中错的那条; 多条时用文件名做标题包含性校验, 不唯一即未命中.
+**theporndb.net** — 欧美路由第一, 与演员爬虫共用 `site_config.api_token`, 无则两者直接 `None`. 影片走 REST (`api.theporndb.net`), 演员仍走 GraphQL; 该面是自研的 stash-box 兼容层, 可空标注与上游不一致, 请求按最严、应答按最宽松形态解析. 一条目只在一个池, 按 `content_type` 只发判定得了的那个端点; `parse` 未命中时按 `external_id` 对同一批端点重查 (纯数字番号即场景的 `external_id`). 只有 censored / uncensored 有样本. 欧美日期号同查 movie 与 scene 两池: 同厂同日两边各有一条, 只查一池会命中错的那条; 同厂同日多条与 `external_id` 多条命中都用文件名做标题包含性校验, 不唯一即未命中.
 
 **official** — Will / Outvision 官网集群; 前缀对不上不发 HTTP.
 
