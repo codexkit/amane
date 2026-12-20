@@ -25,11 +25,15 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
 # 托管解释器落在 /opt/python, 与 .venv 是两个目录; 最终阶段 FROM base, 两者都留在镜像里.
 ENV UV_PYTHON_INSTALL_DIR=/opt/python
 ENV UV_LINK_MODE=copy
-
-COPY pyproject.toml uv.lock README.md .python-version ./
 # 版本取自 .python-version; 放在 COPY src 之前, 源码变动不会让这一层失效.
+COPY .python-version ./
 RUN uv python install
+
+COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --no-dev --frozen --no-install-project
+
+COPY src ./src
+RUN uv sync --no-dev --frozen --no-editable
 
 # --- 最终镜像 ---
 FROM base
@@ -52,7 +56,5 @@ ENV PATH="/app/.venv/bin:$PATH"
 ENV UV_NO_SYNC=1
 
 COPY --from=web-builder /app/web/dist /app/web/dist
-COPY src ./src
-RUN uv sync --no-dev --frozen --no-editable
 
 CMD ["python", "-m", "amane.server"]
